@@ -44,11 +44,13 @@ if [[ "$command" =~ git[[:space:]]+checkout[[:space:]]+-- ]]; then
     deny "Blocked git checkout --. This can discard local changes."
 fi
 
-if [[ "$command" =~ git[[:space:]]+push[^;&|]*--force ]]; then
+re_force='git[[:space:]]+push[^;&#|]*--force'
+if [[ "$command" =~ $re_force ]]; then
     deny "Blocked force push. Human approval is required."
 fi
 
-if [[ "$command" =~ git[[:space:]]+push[[:space:]]+[^;&|]*(origin[[:space:]]+)?(develop|main|master)([[:space:]]|$) ]]; then
+re_protected='git[[:space:]]+push[[:space:]]+[^;&#|]*(origin[[:space:]]+)?(develop|main|master)([[:space:]]|$)'
+if [[ "$command" =~ $re_protected ]]; then
     deny "Blocked direct push to a protected base branch. Use a PR."
 fi
 
