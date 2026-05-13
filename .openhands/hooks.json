@@ -1,0 +1,39 @@
+{
+  "pre_tool_use": [
+    {
+      "matcher": "terminal",
+      "hooks": [
+        {
+          "command": ".openhands/hooks/block_dangerous_git.sh",
+          "timeout": 10
+        },
+        {
+          "command": ".openhands/hooks/no_public_repo_sensitive_text.sh",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "user_prompt_submit": [
+    {
+      "matcher": "*",
+      "hooks": [
+        {
+          "command": ".openhands/hooks/no_public_repo_sensitive_text.sh",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "stop": [
+    {
+      "matcher": "*",
+      "hooks": [
+        {
+          "command": ".openhands/hooks/stop_merge_readiness.sh",
+          "timeout": 300
+        }
+      ]
+    }
+  ]
+}
