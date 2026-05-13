@@ -37,7 +37,7 @@ func NewResolver(accounts []Account, bindings []Binding) *Resolver {
 
 	index := make(map[string]string, len(bindings))
 	for _, binding := range bindings {
-		index[legacyKey(binding.Provider, binding.Subject)] = binding.AccountID
+		index[compositeKey(binding.TenantID, binding.Provider, binding.Subject)] = binding.AccountID
 	}
 
 	return &Resolver{
@@ -54,18 +54,20 @@ func (r *Resolver) Resolve(tenantID, provider, subject string) (Account, error) 
 		return Account{}, ErrInvalidIdentity
 	}
 
-	accountID, ok := r.bindings[legacyKey(provider, subject)]
+	accountID, ok := r.bindings[compositeKey(tenantID, provider, subject)]
 	if !ok {
 		return Account{}, fmt.Errorf("%w: %s/%s/%s", ErrIdentityNotFound, tenantID, provider, subject)
 	}
 
 	account, ok := r.accountsByID[accountID]
-	if !ok || account.TenantID != tenantID {
+	if !ok {
 		return Account{}, fmt.Errorf("%w: %s/%s/%s", ErrIdentityNotFound, tenantID, provider, subject)
 	}
 	return account, nil
 }
 
-func legacyKey(provider, subject string) string {
-	return strings.ToLower(strings.TrimSpace(provider)) + ":" + strings.TrimSpace(subject)
+// compositeKey builds the canonical lookup key per ADR-0019:
+// tenant_id + provider (case-insensitive) + subject (exact after trim).
+func compositeKey(tenantID, provider, subject string) string {
+	return strings.TrimSpace(tenantID) + ":" + strings.ToLower(strings.TrimSpace(provider)) + ":" + strings.TrimSpace(subject)
 }

@@ -5,7 +5,7 @@
 | Story | Status | Files | Notes |
 | --- | --- | --- | --- |
 | CODE-01 | status: implemented | `docs/releases/q4fy26/stories/AIFW-CODE-FOUND/CODE-01-design-lock-composite-identity-cross-repo.md`, `docs/traceability.md` | Design lock story for composite identity. ADR-0019 cited. Existing code searched and summarised. CODE-02 implementation files identified: `internal/identity/resolver.go`, `internal/identity/resolver_test.go`, `docs/traceability.md`. No generated files edited. |
-| CODE-02 | not started | `internal/identity/resolver.go`, `internal/identity/resolver_test.go`, `docs/traceability.md` | Resolver implementation story. Must replace `legacyKey` with composite key including `tenantID` and add cross-tenant collision test. |
+| CODE-02 | status: implemented | `internal/identity/resolver.go`, `internal/identity/resolver_test.go`, `docs/releases/q4fy26/stories/AIFW-CODE-FOUND/CODE-02-implement-composite-identity-resolver.md`, `docs/traceability.md` | Replaced `legacyKey` with `compositeKey(tenantID, provider, subject)` per ADR-0019. Added `TestResolveCrossTenantSameProviderSubject`. All existing tests pass including e2e smoke. |
 
 ## Required Format for Implemented Stories
 
