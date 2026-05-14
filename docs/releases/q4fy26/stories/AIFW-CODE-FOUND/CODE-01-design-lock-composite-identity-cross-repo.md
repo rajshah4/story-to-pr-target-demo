@@ -1,15 +1,15 @@
 ---
 story_id: CODE-01
 jira_status: Done
-title: Plan safe account lookup change
+title: Policies for safe accounts
 ---
 
-# CODE-01: Plan Safe Account Lookup Change
+# CODE-01: Policies for Safe Accounts
 
 ## Goal
 
-Create the implementation plan for CODE-02. This is a planning story, not a
-code-change story.
+Create the implementation plan and policy notes for CODE-02. This is a
+planning story, not a code-change story.
 
 The plan should make the account lookup rule clear before OpenHands changes
 the resolver code.

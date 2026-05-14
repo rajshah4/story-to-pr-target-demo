@@ -1,14 +1,15 @@
 ---
 story_id: CODE-02
 jira_status: Done
-title: Implement composite identity resolver
+title: Request for safe account lookup
 ---
 
-# CODE-02: Implement Composite Identity Resolver
+# CODE-02: Request for Safe Account Lookup
 
 ## Goal
 
-Update the identity resolver so it indexes by `tenant_id + provider + subject`, not by provider and subject alone.
+Implement the safe account lookup requested by CODE-01. The resolver should
+index by `tenant_id + provider + subject`, not by provider and subject alone.
 
 ## Context
 
