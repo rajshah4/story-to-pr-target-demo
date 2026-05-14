@@ -1,14 +1,50 @@
 ---
 story_id: CODE-01
 jira_status: Done
-title: Design lock composite identity cross-repo
+title: Plan safe account lookup change
 ---
 
-# CODE-01: Design Lock Composite Identity Cross-Repo
+# CODE-01: Plan Safe Account Lookup Change
 
 ## Goal
 
-Lock the identity model so implementation stories consistently use tenant-aware identity resolution.
+Create the implementation plan for CODE-02. This is a planning story, not a
+code-change story.
+
+The plan should make the account lookup rule clear before OpenHands changes
+the resolver code.
+
+## Plain-English Problem
+
+The demo app finds a customer account from a login identity. Today that lookup
+can be described as:
+
+```text
+provider + external_user_id
+```
+
+For example:
+
+```text
+github + octo-alice
+```
+
+That is not safe enough for a multi-customer app. Two customers could use the
+same provider and the same external user ID. The safe lookup includes the
+customer first:
+
+```text
+tenant_id + provider + external_user_id
+```
+
+For example:
+
+```text
+alpha + github + octo-alice
+beta  + github + octo-alice
+```
+
+Those must resolve to different accounts.
 
 ## Context
 
@@ -20,56 +56,59 @@ Read:
 
 ## Acceptance Criteria
 
-- [x] ADR-0019 is cited in the story completion notes.
-- [x] Existing identity lookup code is searched and summarized.
-- [x] Traceability identifies the implementation files that CODE-02 must touch.
-- [x] No generated files are edited.
+- [x] Explain the safe lookup rule in plain language.
+- [x] Cite ADR-0019 in the completion notes.
+- [x] Search and summarize the existing identity lookup code.
+- [x] Identify the exact files CODE-02 must touch.
+- [x] Confirm no generated files are edited.
 
 ## Implementation Notes
 
-This story may be documentation-only. If the existing ADR and traceability are sufficient, update the story status and traceability with evidence.
+This story is expected to be documentation-only. It should produce evidence and
+a short implementation plan for CODE-02.
 
 ## Completion Notes
 
-### ADR-0019 Reference
+### Planning Decision
 
-Per **ADR-0019** (status: Accepted for demo), the canonical lookup key for
-external identity is `tenant_id + provider + subject`. Provider matching is
-case-insensitive; tenant and subject values are exact after whitespace trimming.
+Use a tenant-aware account lookup key:
 
-### Existing Identity Lookup Summary
+```text
+tenant_id + provider + subject
+```
 
-**`internal/identity/resolver.go`** — The current `Resolver` indexes bindings
-with `legacyKey(provider, subject)` which builds a key from
-`strings.ToLower(provider) + ":" + subject`. Tenant ID is **not** part of the
-index key. The `Resolve` method accepts `tenantID` and post-checks it against
-the account's `TenantID` field, but the index itself cannot distinguish two
-bindings that share the same provider and subject across different tenants.
-This is the gap ADR-0019 addresses.
+Per **ADR-0019** (status: Accepted for demo), provider matching is
+case-insensitive. Tenant and subject values are exact after whitespace trimming.
 
-**`internal/identity/resolver_test.go`** — Contains four tests covering basic
-resolve, provider case normalisation, missing-fields rejection, and unknown
-identity. No test covers cross-tenant collision with the same provider+subject.
+### Existing Code Summary
 
-**`internal/app/app.go`** — Provides `DefaultResolver()` with demo data for
-tenants `alpha` and `beta`, and an HTTP handler exposing `/identity` and
-`/health`. The `/identity` endpoint accepts `tenant_id`, `provider`, and
-`subject` query parameters.
+**`internal/identity/resolver.go`** - This is the main file CODE-02 must
+change. The resolver builds an in-memory index of external login bindings. The
+index must use tenant ID, provider, and subject together so two customers cannot
+collide when they share the same provider and subject.
 
-**`cmd/server/main.go`** — Wires the handler and starts the HTTP server.
+**`internal/identity/resolver_test.go`** - This is where CODE-02 must add the
+regression test. The important case is two tenants with the same provider and
+subject resolving to two different accounts.
 
-**`internal/e2e/sam_sandbox_test.go`** — Smoke test hitting `/health` and
-`/identity` via `httptest`.
+**`internal/app/app.go`** - This exposes the demo HTTP endpoint. CODE-02 should
+preserve the existing `/identity` query parameters: `tenant_id`, `provider`,
+and `subject`.
 
-### Files CODE-02 Must Touch
+**`cmd/server/main.go`** - This wires the HTTP server. No change is expected.
+
+**`internal/e2e/sam_sandbox_test.go`** - This provides the API smoke path used
+by the demo e2e check.
+
+### CODE-02 Implementation Plan
 
 | File | Change Required |
 | --- | --- |
-| `internal/identity/resolver.go` | Replace `legacyKey(provider, subject)` with a composite key including `tenantID` in both `NewResolver` and `Resolve`. |
+| `internal/identity/resolver.go` | Build and read resolver index entries with `tenantID`, normalized `provider`, and `subject`. |
 | `internal/identity/resolver_test.go` | Add cross-tenant collision test: two tenants, same provider+subject, different accounts. |
 | `docs/traceability.md` | Update CODE-02 row to `status: implemented` with final file list. |
 
 ### No Generated Files Edited
 
 This repository has no generated source files (confirmed in `AGENTS.md`).
-This story is documentation-only; no source code was modified.
+This planning story is documentation-only; no source code was modified.

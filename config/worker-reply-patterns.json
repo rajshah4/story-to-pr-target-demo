@@ -12,7 +12,7 @@
     },
     {
       "name": "works_as_designed",
-      "example": "Works as designed per ADR-0019; provider-specific fields are intentionally stored in JSONB.",
+      "example": "Works as designed per ADR-0019; tenant_id is intentionally part of the identity lookup key.",
       "ignore_regex": "^Works as designed per "
     },
     {
