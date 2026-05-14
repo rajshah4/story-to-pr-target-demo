@@ -42,6 +42,10 @@ The prompt will provide:
 10. Update the story doc status and traceability.
 11. Commit, push, and open a draft PR into the epic feature branch.
 
+When creating the PR, write the body to a local markdown file and use
+`gh pr create --body-file <path>`. Do not pass a long multiline body directly
+through `--body`; it is fragile in non-interactive terminal sessions.
+
 ## Branch Rules
 
 - Work only on the story branch supplied by the orchestrator.

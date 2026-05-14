@@ -6,7 +6,7 @@ fmt:
 	gofmt -w ./cmd ./internal
 
 lint:
-	go test ./...
+	test -z "$$(gofmt -l ./cmd ./internal)"
 
 vet:
 	go vet ./...

@@ -1,0 +1,29 @@
+{
+  "patterns": [
+    {
+      "name": "fixed",
+      "example": "Fixed in abc1234: added tenant_id filter to the query path",
+      "ignore_regex": "^Fixed in [0-9a-f]{7,40}:"
+    },
+    {
+      "name": "false_positive",
+      "example": "False positive - this path reads generated code only and does not modify it.",
+      "ignore_regex": "^False positive - "
+    },
+    {
+      "name": "works_as_designed",
+      "example": "Works as designed per ADR-0019; provider-specific fields are intentionally stored in JSONB.",
+      "ignore_regex": "^Works as designed per "
+    },
+    {
+      "name": "out_of_scope",
+      "example": "Out of scope for CODE-02; tracked for CODE-03.",
+      "ignore_regex": "^Out of scope for "
+    },
+    {
+      "name": "addressed",
+      "example": "Addressed feedback in abc1234.",
+      "ignore_regex": "^Addressed feedback in [0-9a-f]{7,40}"
+    }
+  ]
+}

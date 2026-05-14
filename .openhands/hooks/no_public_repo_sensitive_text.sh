@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ "${PUBLIC_REPO_GUARD:-0}" != "1" ]]; then
+if [[ "${PUBLIC_REPO_GUARD:-1}" != "1" ]]; then
     exit 0
 fi
 
