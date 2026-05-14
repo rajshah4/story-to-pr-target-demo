@@ -13,7 +13,7 @@ func main() {
 	flag.Parse()
 
 	log.Printf("listening on http://%s", *addr)
-	if err := http.ListenAndServe(*addr, app.NewHandler(app.DefaultResolver())); err != nil {
+	if err := http.ListenAndServe(*addr, app.NewHandler(app.DefaultResolver(), app.NewAuditRecorder())); err != nil {
 		log.Fatal(err)
 	}
 }

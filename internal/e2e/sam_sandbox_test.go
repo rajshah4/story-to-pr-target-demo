@@ -10,7 +10,7 @@ import (
 )
 
 func TestSAMSandboxSmoke(t *testing.T) {
-	handler := app.NewHandler(app.DefaultResolver())
+	handler := app.NewHandler(app.DefaultResolver(), app.NewAuditRecorder())
 
 	assertContains(t, handler, "/health", `"status":"ok"`)
 	assertContains(t, handler, "/identity?tenant_id=alpha&provider=github&subject=octo-alice", `"id":"acct-alpha-001"`)

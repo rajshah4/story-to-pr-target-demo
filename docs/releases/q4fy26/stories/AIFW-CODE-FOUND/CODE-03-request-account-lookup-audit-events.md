@@ -1,6 +1,6 @@
 ---
 story_id: CODE-03
-jira_status: To Do
+jira_status: Done
 title: Request account lookup audit events
 ---
 
