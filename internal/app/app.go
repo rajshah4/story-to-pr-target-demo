@@ -61,10 +61,47 @@ func DefaultResolver() *identity.Resolver {
 	)
 }
 
+// BatchLookupItem represents a single lookup request in a batch.
+type BatchLookupItem struct {
+	TenantID string `json:"tenant_id"`
+	Provider string `json:"provider"`
+	Subject  string `json:"subject"`
+}
+
+// BatchResultItem represents the outcome of a single lookup in a batch response.
+type BatchResultItem struct {
+	Account *identity.Account `json:"account,omitempty"`
+	Error   string            `json:"error,omitempty"`
+}
+
 func NewHandler(resolver *identity.Resolver, auditor *AuditRecorder) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
+	})
+	mux.HandleFunc("/identity/batch", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+			return
+		}
+
+		var items []BatchLookupItem
+		if err := json.NewDecoder(r.Body).Decode(&items); err != nil {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+			return
+		}
+
+		results := make([]BatchResultItem, len(items))
+		for i, item := range items {
+			account, err := resolver.Resolve(item.TenantID, item.Provider, item.Subject)
+			if err != nil {
+				results[i] = BatchResultItem{Error: err.Error()}
+			} else {
+				acct := account
+				results[i] = BatchResultItem{Account: &acct}
+			}
+		}
+		writeJSON(w, http.StatusOK, results)
 	})
 	mux.HandleFunc("/identity", func(w http.ResponseWriter, r *http.Request) {
 		query := r.URL.Query()
