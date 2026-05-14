@@ -4,9 +4,49 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"sync"
+	"time"
 
 	"github.com/rajshah4/story-to-pr-target-demo/internal/identity"
 )
+
+// AuditEvent records the outcome of a single /identity lookup request.
+type AuditEvent struct {
+	Timestamp time.Time `json:"timestamp"`
+	TenantID  string    `json:"tenant_id"`
+	Provider  string    `json:"provider"`
+	Subject   string    `json:"subject"`
+	Outcome   string    `json:"outcome"`
+	AccountID string    `json:"account_id,omitempty"`
+	Error     string    `json:"error,omitempty"`
+}
+
+// AuditRecorder stores audit events in memory. It is safe for concurrent use.
+type AuditRecorder struct {
+	mu     sync.Mutex
+	events []AuditEvent
+}
+
+// NewAuditRecorder returns an empty, ready-to-use recorder.
+func NewAuditRecorder() *AuditRecorder {
+	return &AuditRecorder{}
+}
+
+// Record appends an event to the in-memory log.
+func (ar *AuditRecorder) Record(event AuditEvent) {
+	ar.mu.Lock()
+	defer ar.mu.Unlock()
+	ar.events = append(ar.events, event)
+}
+
+// Events returns a copy of the recorded events.
+func (ar *AuditRecorder) Events() []AuditEvent {
+	ar.mu.Lock()
+	defer ar.mu.Unlock()
+	out := make([]AuditEvent, len(ar.events))
+	copy(out, ar.events)
+	return out
+}
 
 func DefaultResolver() *identity.Resolver {
 	return identity.NewResolver(
@@ -21,21 +61,42 @@ func DefaultResolver() *identity.Resolver {
 	)
 }
 
-func NewHandler(resolver *identity.Resolver) http.Handler {
+func NewHandler(resolver *identity.Resolver, auditor *AuditRecorder) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
 	})
 	mux.HandleFunc("/identity", func(w http.ResponseWriter, r *http.Request) {
 		query := r.URL.Query()
-		account, err := resolver.Resolve(
-			query.Get("tenant_id"),
-			query.Get("provider"),
-			query.Get("subject"),
-		)
+		tenantID := query.Get("tenant_id")
+		provider := query.Get("provider")
+		subject := query.Get("subject")
+
+		account, err := resolver.Resolve(tenantID, provider, subject)
 		if err != nil {
+			if auditor != nil {
+				auditor.Record(AuditEvent{
+					Timestamp: time.Now(),
+					TenantID:  tenantID,
+					Provider:  provider,
+					Subject:   subject,
+					Outcome:   "failure",
+					Error:     err.Error(),
+				})
+			}
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
 			return
+		}
+
+		if auditor != nil {
+			auditor.Record(AuditEvent{
+				Timestamp: time.Now(),
+				TenantID:  tenantID,
+				Provider:  provider,
+				Subject:   subject,
+				Outcome:   "success",
+				AccountID: account.ID,
+			})
 		}
 		writeJSON(w, http.StatusOK, account)
 	})
