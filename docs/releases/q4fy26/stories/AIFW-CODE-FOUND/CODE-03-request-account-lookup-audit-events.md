@@ -31,12 +31,12 @@ Read:
 
 ## Acceptance Criteria
 
-- [ ] Successful `/identity` lookups record an audit event with tenant ID, provider, subject, outcome, and account ID.
-- [ ] Failed `/identity` lookups record an audit event with tenant ID, provider, subject, outcome, and error message.
-- [ ] Audit storage is in-memory and safe for concurrent HTTP requests.
-- [ ] Tests cover one successful event and one failed event.
-- [ ] No external dependency, database, queue, or network service is added.
-- [ ] Traceability lists final files and includes `status: implemented`.
+- [x] Successful `/identity` lookups record an audit event with tenant ID, provider, subject, outcome, and account ID.
+- [x] Failed `/identity` lookups record an audit event with tenant ID, provider, subject, outcome, and error message.
+- [x] Audit storage is in-memory and safe for concurrent HTTP requests.
+- [x] Tests cover one successful event and one failed event.
+- [x] No external dependency, database, queue, or network service is added.
+- [x] Traceability lists final files and includes `status: implemented`.
 
 ## Non-Goals
 
