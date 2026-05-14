@@ -1,14 +1,50 @@
 ---
 story_id: CODE-01
 jira_status: To Do
-title: Design lock composite identity cross-repo
+title: Policies for safe accounts
 ---
 
-# CODE-01: Design Lock Composite Identity Cross-Repo
+# CODE-01: Policies for Safe Accounts
 
 ## Goal
 
-Lock the identity model so implementation stories consistently use tenant-aware identity resolution.
+Create the implementation plan and policy notes for CODE-02. This is a
+planning story, not a code-change story.
+
+The plan should make the account lookup rule clear before OpenHands changes
+the resolver code.
+
+## Plain-English Problem
+
+The demo app finds a customer account from a login identity. Today that lookup
+can be described as:
+
+```text
+provider + external_user_id
+```
+
+For example:
+
+```text
+github + octo-alice
+```
+
+That is not safe enough for a multi-customer app. Two customers could use the
+same provider and the same external user ID. The safe lookup includes the
+customer first:
+
+```text
+tenant_id + provider + external_user_id
+```
+
+For example:
+
+```text
+alpha + github + octo-alice
+beta  + github + octo-alice
+```
+
+Those must resolve to different accounts.
 
 ## Context
 
@@ -20,11 +56,13 @@ Read:
 
 ## Acceptance Criteria
 
-- [ ] ADR-0019 is cited in the story completion notes.
-- [ ] Existing identity lookup code is searched and summarized.
-- [ ] Traceability identifies the implementation files that CODE-02 must touch.
-- [ ] No generated files are edited.
+- [ ] Explain the safe lookup rule in plain language.
+- [ ] Cite ADR-0019 in the completion notes.
+- [ ] Search and summarize the existing identity lookup code.
+- [ ] Identify the exact files CODE-02 must touch.
+- [ ] Confirm no generated files are edited.
 
 ## Implementation Notes
 
-This story may be documentation-only. If the existing ADR and traceability are sufficient, update the story status and traceability with evidence.
+This story is expected to be documentation-only. It should produce evidence and
+a short implementation plan for CODE-02.

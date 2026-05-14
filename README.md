@@ -20,12 +20,23 @@ make test
 ./scripts/sam_sandbox_e2e.sh
 ```
 
-## Demo Story
+## Demo Epic
 
-The seeded feature request is composite identity:
+The seeded epic is safe account lookup:
 
 ```text
 tenant_id + provider + subject -> account
 ```
 
-The initial implementation works for simple identities but does not yet model cross-tenant identity collisions as a first-class key. That gives OpenHands a safe, bounded story to implement and test.
+The full epic has five story requests:
+
+| Story | Purpose |
+| --- | --- |
+| CODE-01 | Policies for safe accounts |
+| CODE-02 | Request for safe account lookup |
+| CODE-03 | Request account lookup audit events |
+| CODE-04 | Request batch safe account lookup |
+| CODE-05 | Request safe account e2e evidence |
+
+The 15-minute demo usually runs a small slice of this epic. A longer validation
+run can let the orchestrator process all five stories in order.

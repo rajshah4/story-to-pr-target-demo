@@ -46,7 +46,9 @@ if [[ -n "$story_id" ]]; then
         add_failure "Traceability file not found: $traceability_file"
     else
         grep -Fq "$story_id" "$traceability_file" || add_failure "Traceability does not mention story $story_id."
-        grep -Eiq 'status:[[:space:]]*implemented' "$traceability_file" || add_failure "Traceability must include status: implemented."
+        if ! grep -F "$story_id" "$traceability_file" | grep -Eiq 'status:[[:space:]]*implemented'; then
+            add_failure "Traceability row for $story_id must include status: implemented."
+        fi
     fi
 fi
 

@@ -4,8 +4,11 @@
 
 | Story | Status | Files | Notes |
 | --- | --- | --- | --- |
-| CODE-01 | not started | TBD | Design lock story for composite identity. |
-| CODE-02 | not started | TBD | Resolver implementation story. |
+| CODE-01 | status: planned | `docs/releases/q4fy26/stories/AIFW-CODE-FOUND/CODE-01-design-lock-composite-identity-cross-repo.md` | Policies for safe accounts planning story. |
+| CODE-02 | status: planned | `docs/releases/q4fy26/stories/AIFW-CODE-FOUND/CODE-02-implement-composite-identity-resolver.md` | Request for safe account lookup implementation story. |
+| CODE-03 | status: planned | `docs/releases/q4fy26/stories/AIFW-CODE-FOUND/CODE-03-request-account-lookup-audit-events.md` | Add in-memory audit evidence for successful and failed safe account lookups. |
+| CODE-04 | status: planned | `docs/releases/q4fy26/stories/AIFW-CODE-FOUND/CODE-04-request-batch-safe-account-lookup.md` | Add a batch HTTP endpoint that uses the same tenant-aware lookup rule. |
+| CODE-05 | status: planned | `docs/releases/q4fy26/stories/AIFW-CODE-FOUND/CODE-05-request-safe-account-e2e-evidence.md` | Add final e2e evidence for safe account lookup behavior. |
 
 ## Required Format for Implemented Stories
 
