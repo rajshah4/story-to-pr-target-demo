@@ -1,6 +1,6 @@
 ---
 story_id: CODE-02
-jira_status: To Do
+jira_status: Done
 title: Request for safe account lookup
 ---
 
@@ -23,11 +23,11 @@ Read:
 
 ## Acceptance Criteria
 
-- [ ] Resolver lookup key includes tenant ID.
-- [ ] Existing provider case-normalization behavior is preserved.
-- [ ] Unit tests cover two tenants with the same provider and subject resolving to different accounts.
-- [ ] API smoke path still resolves existing demo identities.
-- [ ] Traceability lists final files and includes `status: implemented`.
+- [x] Resolver lookup key includes tenant ID.
+- [x] Existing provider case-normalization behavior is preserved.
+- [x] Unit tests cover two tenants with the same provider and subject resolving to different accounts.
+- [x] API smoke path still resolves existing demo identities.
+- [x] Traceability lists final files and includes `status: implemented`.
 
 ## Non-Goals
 

@@ -49,6 +49,40 @@ func TestResolveUnknownIdentity(t *testing.T) {
 	}
 }
 
+func TestResolveCrossTenantSameProviderSubject(t *testing.T) {
+	resolver := NewResolver(
+		[]Account{
+			{ID: "acct-alpha-001", TenantID: "alpha", DisplayName: "Alice Alpha"},
+			{ID: "acct-beta-001", TenantID: "beta", DisplayName: "Bob Beta"},
+		},
+		[]Binding{
+			{TenantID: "alpha", Provider: "github", Subject: "octo-alice", AccountID: "acct-alpha-001"},
+			{TenantID: "beta", Provider: "github", Subject: "octo-alice", AccountID: "acct-beta-001"},
+		},
+	)
+
+	alphaAcct, err := resolver.Resolve("alpha", "github", "octo-alice")
+	if err != nil {
+		t.Fatalf("alpha resolve error: %v", err)
+	}
+	if alphaAcct.ID != "acct-alpha-001" {
+		t.Fatalf("alpha account ID = %q, want acct-alpha-001", alphaAcct.ID)
+	}
+
+	betaAcct, err := resolver.Resolve("beta", "github", "octo-alice")
+	if err != nil {
+		t.Fatalf("beta resolve error: %v", err)
+	}
+	if betaAcct.ID != "acct-beta-001" {
+		t.Fatalf("beta account ID = %q, want acct-beta-001", betaAcct.ID)
+	}
+
+	_, err = resolver.Resolve("gamma", "github", "octo-alice")
+	if !errors.Is(err, ErrIdentityNotFound) {
+		t.Fatalf("gamma error = %v, want ErrIdentityNotFound", err)
+	}
+}
+
 func testResolver() *Resolver {
 	return NewResolver(
 		[]Account{
