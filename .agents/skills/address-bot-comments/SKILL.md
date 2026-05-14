@@ -42,14 +42,12 @@ Classify every item before acting:
 
 ## Reply Patterns
 
-Use parser-recognized wording:
+Use parser-recognized wording from `config/worker-reply-patterns.json`. The
+orchestrator uses the same file to ignore worker replies, so do not invent new
+prefixes without updating that config.
 
-```text
-Fixed in <sha>: added tenant_id filter to the query path.
-False positive - this path reads generated code only and does not modify it.
-Works as designed per ADR-0019; provider-specific fields are intentionally stored in JSONB.
-Out of scope for CODE-01; tracked for CODE-03 because the resolver contract is owned there.
-```
+Before replying, open the config and choose the matching pattern. Include code,
+test, ADR, or story evidence after the required prefix.
 
 ## CI Handling
 
