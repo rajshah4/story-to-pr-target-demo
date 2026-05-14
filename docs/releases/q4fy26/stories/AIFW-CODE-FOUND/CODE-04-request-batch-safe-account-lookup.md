@@ -1,6 +1,6 @@
 ---
 story_id: CODE-04
-jira_status: To Do
+jira_status: Done
 title: Request batch safe account lookup
 ---
 
@@ -35,15 +35,15 @@ Read:
 
 ## Acceptance Criteria
 
-- [ ] Add `POST /identity/batch`.
-- [ ] Request body accepts an array of lookup objects with `tenant_id`, `provider`, and `subject`.
-- [ ] Response body returns one result per request item, preserving request order.
-- [ ] Successful items include the resolved account.
-- [ ] Failed items include an error string but do not fail the entire batch.
-- [ ] Invalid JSON returns HTTP 400.
-- [ ] Tests cover mixed success and failure results.
-- [ ] Existing `GET /identity` behavior remains unchanged.
-- [ ] Traceability lists final files and includes `status: implemented`.
+- [x] Add `POST /identity/batch`.
+- [x] Request body accepts an array of lookup objects with `tenant_id`, `provider`, and `subject`.
+- [x] Response body returns one result per request item, preserving request order.
+- [x] Successful items include the resolved account.
+- [x] Failed items include an error string but do not fail the entire batch.
+- [x] Invalid JSON returns HTTP 400.
+- [x] Tests cover mixed success and failure results.
+- [x] Existing `GET /identity` behavior remains unchanged.
+- [x] Traceability lists final files and includes `status: implemented`.
 
 ## Non-Goals
 
