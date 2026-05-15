@@ -6,4 +6,4 @@ cd "$ROOT_DIR"
 
 export GOCACHE="${GOCACHE:-${ROOT_DIR}/.cache/go-build}"
 
-go test ./internal/e2e -run TestSAMSandboxSmoke -v
+go test ./internal/e2e -run 'TestSAMSandbox' -v

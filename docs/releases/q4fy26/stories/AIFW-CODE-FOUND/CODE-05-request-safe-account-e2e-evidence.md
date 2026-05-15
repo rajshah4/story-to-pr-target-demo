@@ -1,6 +1,6 @@
 ---
 story_id: CODE-05
-jira_status: To Do
+jira_status: Done
 title: Request safe account e2e evidence
 ---
 
@@ -31,12 +31,12 @@ Read:
 
 ## Acceptance Criteria
 
-- [ ] E2E coverage proves two tenants can use the same provider and subject without resolving to the same account.
-- [ ] E2E coverage proves the existing `/identity` smoke path still works.
-- [ ] If CODE-04 is implemented, e2e coverage includes `POST /identity/batch`.
-- [ ] `scripts/sam_sandbox_e2e.sh` runs the relevant e2e package or command.
-- [ ] Final evidence is recorded in traceability.
-- [ ] Traceability lists final files and includes `status: implemented`.
+- [x] E2E coverage proves two tenants can use the same provider and subject without resolving to the same account.
+- [x] E2E coverage proves the existing `/identity` smoke path still works.
+- [x] If CODE-04 is implemented, e2e coverage includes `POST /identity/batch`.
+- [x] `scripts/sam_sandbox_e2e.sh` runs the relevant e2e package or command.
+- [x] Final evidence is recorded in traceability.
+- [x] Traceability lists final files and includes `status: implemented`.
 
 ## Non-Goals
 
