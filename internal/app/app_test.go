@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -269,5 +270,72 @@ func TestBatchAllFailures(t *testing.T) {
 		if r.Error == "" {
 			t.Errorf("results[%d].Error is empty, want error message", i)
 		}
+	}
+}
+
+func TestBatchRecordsAuditEvents(t *testing.T) {
+	auditor := NewAuditRecorder()
+	handler := NewHandler(DefaultResolver(), auditor)
+
+	body := `[
+		{"tenant_id":"alpha","provider":"github","subject":"octo-alice"},
+		{"tenant_id":"alpha","provider":"github","subject":"missing"}
+	]`
+	req := httptest.NewRequest("POST", "/identity/batch", strings.NewReader(body))
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusOK {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusOK)
+	}
+
+	events := auditor.Events()
+	if len(events) != 2 {
+		t.Fatalf("audit events = %d, want 2", len(events))
+	}
+
+	if events[0].Outcome != "success" {
+		t.Errorf("events[0].Outcome = %q, want success", events[0].Outcome)
+	}
+	if events[0].AccountID != "acct-alpha-001" {
+		t.Errorf("events[0].AccountID = %q, want acct-alpha-001", events[0].AccountID)
+	}
+	if events[0].Error != "" {
+		t.Errorf("events[0].Error = %q, want empty", events[0].Error)
+	}
+
+	if events[1].Outcome != "failure" {
+		t.Errorf("events[1].Outcome = %q, want failure", events[1].Outcome)
+	}
+	if events[1].AccountID != "" {
+		t.Errorf("events[1].AccountID = %q, want empty", events[1].AccountID)
+	}
+	if events[1].Error == "" {
+		t.Error("events[1].Error is empty, want error message")
+	}
+}
+
+func TestBatchRejectsOversizedPayload(t *testing.T) {
+	handler := NewHandler(DefaultResolver(), NewAuditRecorder())
+
+	items := make([]string, maxBatchLookupItems+1)
+	for i := range items {
+		items[i] = `{"tenant_id":"alpha","provider":"github","subject":"octo-alice"}`
+	}
+	req := httptest.NewRequest("POST", "/identity/batch", strings.NewReader("["+strings.Join(items, ",")+"]"))
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+
+	if rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("status = %d, want %d", rec.Code, http.StatusRequestEntityTooLarge)
+	}
+
+	var body map[string]string
+	if err := json.NewDecoder(rec.Body).Decode(&body); err != nil {
+		t.Fatalf("decode error response: %v", err)
+	}
+	want := fmt.Sprintf("batch size exceeds limit of %d", maxBatchLookupItems)
+	if body["error"] != want {
+		t.Errorf("error = %q, want %q", body["error"], want)
 	}
 }

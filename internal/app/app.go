@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"sync"
@@ -9,6 +10,8 @@ import (
 
 	"github.com/rajshah4/story-to-pr-target-demo/internal/identity"
 )
+
+const maxBatchLookupItems = 100
 
 // AuditEvent records the outcome of a single /identity lookup request.
 type AuditEvent struct {
@@ -90,13 +93,23 @@ func NewHandler(resolver *identity.Resolver, auditor *AuditRecorder) http.Handle
 			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 			return
 		}
+		if len(items) > maxBatchLookupItems {
+			writeJSON(
+				w,
+				http.StatusRequestEntityTooLarge,
+				map[string]string{"error": fmt.Sprintf("batch size exceeds limit of %d", maxBatchLookupItems)},
+			)
+			return
+		}
 
 		results := make([]BatchResultItem, len(items))
 		for i, item := range items {
 			account, err := resolver.Resolve(item.TenantID, item.Provider, item.Subject)
 			if err != nil {
+				recordAudit(auditor, item.TenantID, item.Provider, item.Subject, "failure", "", err.Error())
 				results[i] = BatchResultItem{Error: err.Error()}
 			} else {
+				recordAudit(auditor, item.TenantID, item.Provider, item.Subject, "success", account.ID, "")
 				acct := account
 				results[i] = BatchResultItem{Account: &acct}
 			}
@@ -111,33 +124,38 @@ func NewHandler(resolver *identity.Resolver, auditor *AuditRecorder) http.Handle
 
 		account, err := resolver.Resolve(tenantID, provider, subject)
 		if err != nil {
-			if auditor != nil {
-				auditor.Record(AuditEvent{
-					Timestamp: time.Now(),
-					TenantID:  tenantID,
-					Provider:  provider,
-					Subject:   subject,
-					Outcome:   "failure",
-					Error:     err.Error(),
-				})
-			}
+			recordAudit(auditor, tenantID, provider, subject, "failure", "", err.Error())
 			writeJSON(w, http.StatusNotFound, map[string]string{"error": err.Error()})
 			return
 		}
 
-		if auditor != nil {
-			auditor.Record(AuditEvent{
-				Timestamp: time.Now(),
-				TenantID:  tenantID,
-				Provider:  provider,
-				Subject:   subject,
-				Outcome:   "success",
-				AccountID: account.ID,
-			})
-		}
+		recordAudit(auditor, tenantID, provider, subject, "success", account.ID, "")
 		writeJSON(w, http.StatusOK, account)
 	})
 	return mux
+}
+
+func recordAudit(
+	auditor *AuditRecorder,
+	tenantID string,
+	provider string,
+	subject string,
+	outcome string,
+	accountID string,
+	errorMessage string,
+) {
+	if auditor == nil {
+		return
+	}
+	auditor.Record(AuditEvent{
+		Timestamp: time.Now(),
+		TenantID:  tenantID,
+		Provider:  provider,
+		Subject:   subject,
+		Outcome:   outcome,
+		AccountID: accountID,
+		Error:     errorMessage,
+	})
 }
 
 func writeJSON(w http.ResponseWriter, status int, value any) {
